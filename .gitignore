@@ -1,0 +1,13 @@
+# Entorno virtual: pesado y se recrea con `pip install -r requirements.txt`
+venv/
+
+# Variables de entorno con contraseñas y claves secretas (sí se sube .env.example)
+.env
+
+# Archivos que Python y pytest generan solos al ejecutar
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Configuración personal del editor
+.vscode/

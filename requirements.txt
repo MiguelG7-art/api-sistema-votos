@@ -1,0 +1,21 @@
+# Framework web y servidor
+fastapi==0.115.*
+uvicorn[standard]
+
+# Base de datos: ORM + driver de PostgreSQL
+sqlalchemy>=2.0
+psycopg2-binary
+
+# Validación de datos (EmailStr) y variables de entorno
+pydantic[email]
+pydantic-settings
+python-dotenv
+
+# Extra opcional: autenticación JWT
+pyjwt
+bcrypt
+python-multipart
+
+# Pruebas
+pytest
+httpx
