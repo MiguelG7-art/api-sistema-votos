@@ -1,21 +1,21 @@
+# Versiones fijas: garantizan que el proyecto se instale igual en cualquier equipo
+
 # Framework web y servidor
-fastapi==0.115.*
-uvicorn[standard]
+fastapi==0.115.14
+uvicorn[standard]==0.58.0
 
 # Base de datos: ORM + driver de PostgreSQL
-sqlalchemy>=2.0
-psycopg2-binary
+SQLAlchemy==2.1.10
+psycopg2-binary==2.9.13
 
-# Validación de datos (EmailStr) y variables de entorno
-pydantic[email]
-pydantic-settings
-python-dotenv
+# Validación de datos (EmailStr) y configuración desde .env
+pydantic[email]==2.14.4
+pydantic-settings==2.16.4
 
-# Extra opcional: autenticación JWT
-pyjwt
-bcrypt
-python-multipart
+# Autenticación JWT (python-multipart: formulario de login)
+PyJWT==2.15.1
+python-multipart==0.0.37
 
 # Pruebas
-pytest
-httpx
+pytest==9.2.0
+httpx==0.29.0

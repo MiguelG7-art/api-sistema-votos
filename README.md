@@ -36,8 +36,8 @@ API para gestionar un sistema de votaciones: registra votantes y candidatos, gar
 **1. Clonar el repositorio**
 
 ```bash
-git clone https://github.com/MiguelG7-art/voting-system-api.git
-cd voting-system-api
+git clone https://github.com/MiguelG7-art/api-sistema-votos.git
+cd api-sistema-votos
 ```
 
 **2. Crear el entorno virtual e instalar dependencias**

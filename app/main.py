@@ -20,7 +20,7 @@ app = FastAPI(
     title="API Sistema de Votaciones",
     description=(
         "API RESTful para gestionar votantes, candidatos y votos.\n\n"
-        "**Para usar los endpoints protegidos (🔒):** clic en **Authorize** "
+        "**Para usar los endpoints protegidos, tienen un candado:** clic en **Authorize** "
         "con usuario `admin` y contraseña `admin123`."
     ),
     version="1.0.0",
