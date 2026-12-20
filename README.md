@@ -9,6 +9,7 @@ API para gestionar un sistema de votaciones: registra votantes y candidatos, gar
 ## Contenido
 
 - [Instalación y ejecución local](#instalación-y-ejecución-local)
+  - [Problemas comunes](#problemas-comunes)
 - [Autenticación](#autenticación)
 - [Endpoints](#endpoints)
 - [Ejemplos de uso con curl](#ejemplos-de-uso-con-curl)
@@ -24,8 +25,11 @@ API para gestionar un sistema de votaciones: registra votantes y candidatos, gar
 
 ### Requisitos
 
-- Python 3.12 o superior
+- Python 3.10 o superior (desarrollado con 3.12)
 - PostgreSQL 14 o superior, corriendo en `localhost:5432`
+- Git (o descarga el ZIP desde el botón **Code** de GitHub)
+
+> ¿Algo falla? Revisa [Problemas comunes](#problemas-comunes).
 
 ### Pasos
 
@@ -54,6 +58,8 @@ pip install -r requirements.txt
 ```bash
 psql -U postgres -h localhost -c "CREATE DATABASE voting_db;"
 ```
+
+O desde **pgAdmin**: clic derecho en **Databases → Create → Database…**, nombre `voting_db`.
 
 **4. Configurar las variables de entorno**
 
@@ -88,6 +94,22 @@ python -m scripts.seed
 ```
 
 Carga 3 candidatos, 10 votantes y 8 votos. **Vacía las tablas antes de cargar.**
+
+### Problemas comunes
+
+| Síntoma | Causa | Solución |
+|---|---|---|
+| `psql` no se reconoce como comando (Windows) | PostgreSQL no está en el PATH | Usa la ruta completa: `& "C:\Program Files\PostgreSQL\17\bin\psql.exe" -U postgres -h localhost -c "CREATE DATABASE voting_db;"` (cambia `17` por tu versión), o crea la base desde pgAdmin |
+| `la ejecución de scripts está deshabilitada en este sistema` al activar el entorno (PowerShell) | Política de ejecución de PowerShell | Ejecuta una vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, o usa el entorno sin activarlo: `venv\Scripts\python -m pip install -r requirements.txt` y `venv\Scripts\python -m uvicorn app.main:app --reload` |
+| `python` no se reconoce como comando (Windows) | El instalador registró el lanzador `py` | Usa `py -m venv venv` |
+| `password authentication failed for user "postgres"` | Tu PostgreSQL tiene otra contraseña | Cámbiala en `DATABASE_URL` dentro de `.env`: `postgresql+psycopg2://postgres:TU_CONTRASEÑA@localhost:5432/voting_db` |
+| `database "voting_db" does not exist` | Falta el paso 3 | Crea la base de datos `voting_db` |
+| `connection refused` / `could not connect to server` | PostgreSQL no está corriendo | Inicia el servicio de PostgreSQL (en Windows: **Servicios → postgresql-x64-XX → Iniciar**) |
+| `ValidationError` … `Field required` al arrancar | Falta el archivo `.env` o una variable | Repite el paso 4 (`copy .env.example .env`) |
+| `ModuleNotFoundError: No module named 'app'` | El comando se ejecutó fuera de la carpeta del proyecto | Ejecuta los comandos desde la raíz del repositorio (donde está `requirements.txt`) |
+| `TypeError: unsupported operand type(s) for \|` | Versión de Python menor a 3.10 | Instala Python 3.10 o superior |
+| `[Errno 10048]` / `address already in use` | Otro programa usa el puerto 8000 | Usa otro puerto: `uvicorn app.main:app --reload --port 8001` |
+| `401 Unauthorized` en Swagger | Falta el token o venció (dura 60 minutos) | Clic en **Authorize** con `admin` / `admin123` (si aparece **Logout**, primero cierra sesión) |
 
 ---
 
