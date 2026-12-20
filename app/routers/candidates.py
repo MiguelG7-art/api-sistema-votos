@@ -3,12 +3,18 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas import CandidateCreate, CandidateResponse
+from app.security import get_current_admin
 from app.services import candidate_service
 
 router = APIRouter(prefix="/candidates", tags=["Candidates"])
 
 
-@router.post("", response_model=CandidateResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=CandidateResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(get_current_admin)],
+)
 def create_candidate(data: CandidateCreate, db: Session = Depends(get_db)):
     """Registrar un nuevo candidato."""
     return candidate_service.create_candidate(db, data)
@@ -32,7 +38,11 @@ def get_candidate(candidate_id: int, db: Session = Depends(get_db)):
     return candidate_service.get_candidate(db, candidate_id)
 
 
-@router.delete("/{candidate_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{candidate_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(get_current_admin)],
+)
 def delete_candidate(candidate_id: int, db: Session = Depends(get_db)):
     """Eliminar un candidato. No se permite si ya recibió votos (409)."""
     candidate_service.delete_candidate(db, candidate_id)

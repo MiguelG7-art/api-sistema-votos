@@ -3,9 +3,13 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas import VoterCreate, VoterResponse
+from app.security import get_current_admin
 from app.services import voter_service
 
-router = APIRouter(prefix="/voters", tags=["Voters"])
+# Todos los endpoints de votantes requieren token: exponen datos personales (Habeas Data)
+router = APIRouter(
+    prefix="/voters", tags=["Voters"], dependencies=[Depends(get_current_admin)]
+)
 
 
 @router.post("", response_model=VoterResponse, status_code=status.HTTP_201_CREATED)

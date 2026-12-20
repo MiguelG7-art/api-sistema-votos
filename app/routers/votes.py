@@ -3,18 +3,25 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas import VoteCreate, VoteResponse, VoteStatistics
+from app.security import get_current_admin
 from app.services import vote_service
 
 router = APIRouter(prefix="/votes", tags=["Votes"])
 
 
-@router.post("", response_model=VoteResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=VoteResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(get_current_admin)],
+)
 def cast_vote(data: VoteCreate, db: Session = Depends(get_db)):
     """Emitir un voto (voter_id + candidate_id). Cada votante vota una sola vez."""
     return vote_service.cast_vote(db, data)
 
 
-@router.get("", response_model=list[VoteResponse])
+# Protegido: muestra quién votó por quién (voto secreto)
+@router.get("", response_model=list[VoteResponse], dependencies=[Depends(get_current_admin)])
 def list_votes(db: Session = Depends(get_db)):
     """Obtener todos los votos emitidos."""
     return vote_service.list_votes(db)
