@@ -11,12 +11,12 @@ def create_candidate(db: Session, data: CandidateCreate) -> Candidate:
     # Regla de negocio (al revés que en votantes): un votante no puede ser candidato.
     is_voter = db.scalar(select(Voter.id).where(Voter.document_number == data.document_number))
     if is_voter:
-        raise ConflictError("This person is already registered as a voter")
+        raise ConflictError("Esta persona ya está registrada como votante")
 
     if db.scalar(
         select(Candidate.id).where(Candidate.document_number == data.document_number)
     ):
-        raise ConflictError("A candidate with this document_number already exists")
+        raise ConflictError("Ya existe un candidato con este número de documento")
 
     candidate = Candidate(**data.model_dump())
     db.add(candidate)
@@ -24,7 +24,7 @@ def create_candidate(db: Session, data: CandidateCreate) -> Candidate:
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise ConflictError("A candidate with this document_number already exists")
+        raise ConflictError("Ya existe un candidato con este número de documento")
     db.refresh(candidate)
     return candidate
 
@@ -49,7 +49,7 @@ def list_candidates(
 def get_candidate(db: Session, candidate_id: int) -> Candidate:
     candidate = db.get(Candidate, candidate_id)
     if candidate is None:
-        raise NotFoundError(f"Candidate with id {candidate_id} not found")
+        raise NotFoundError(f"No existe un candidato con id {candidate_id}")
     return candidate
 
 
@@ -58,6 +58,6 @@ def delete_candidate(db: Session, candidate_id: int) -> None:
     # Se revisa la tabla votes (la fuente de verdad), no solo el contador.
     has_votes = db.scalar(select(Vote.id).where(Vote.candidate_id == candidate_id).limit(1))
     if has_votes:
-        raise ConflictError("Cannot delete a candidate who has already received votes")
+        raise ConflictError("No se puede eliminar un candidato que ya recibió votos")
     db.delete(candidate)
     db.commit()

@@ -15,15 +15,15 @@ def cast_vote(db: Session, data: VoteCreate) -> Vote:
     # y luego ve has_voted = True.
     voter = db.get(Voter, data.voter_id, with_for_update=True)
     if voter is None:
-        raise NotFoundError(f"Voter with id {data.voter_id} not found")
+        raise NotFoundError(f"No existe un votante con id {data.voter_id}")
 
     candidate = db.get(Candidate, data.candidate_id)
     if candidate is None:
-        raise NotFoundError(f"Candidate with id {data.candidate_id} not found")
+        raise NotFoundError(f"No existe un candidato con id {data.candidate_id}")
 
     # Primera barrera del voto único
     if voter.has_voted:
-        raise ConflictError(f"Voter with id {data.voter_id} has already voted")
+        raise ConflictError(f"El votante con id {data.voter_id} ya votó")
 
     # Las 3 operaciones de la transacción:
     vote = Vote(voter_id=voter.id, candidate_id=candidate.id)
@@ -39,7 +39,7 @@ def cast_vote(db: Session, data: VoteCreate) -> Vote:
     except IntegrityError:
         # Segunda barrera: UNIQUE(voter_id) en la tabla votes
         db.rollback()                           # deshace las 3 operaciones juntas
-        raise ConflictError(f"Voter with id {data.voter_id} has already voted")
+        raise ConflictError(f"El votante con id {data.voter_id} ya votó")
 
     db.refresh(vote)
     return vote

@@ -14,7 +14,7 @@ def normalize_document_number(value: str) -> str:
     normalized = re.sub(r"[.\s-]", "", value).upper()
     if not DOCUMENT_PATTERN.fullmatch(normalized):
         raise ValueError(
-            "document_number must contain 5 to 20 letters or digits "
-            "(dots, spaces and hyphens are ignored)"
+            "El número de documento debe tener entre 5 y 20 letras o dígitos "
+            "(se ignoran puntos, espacios y guiones)"
         )
     return normalized

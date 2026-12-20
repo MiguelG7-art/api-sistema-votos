@@ -31,7 +31,7 @@ def get_current_admin(token: str = Depends(oauth2_scheme)) -> str:
     """Dependencia que protege un endpoint: sin token válido responde 401."""
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid or expired token",
+        detail="Token inválido o vencido",
         headers={"WWW-Authenticate": "Bearer"},
     )
     try:

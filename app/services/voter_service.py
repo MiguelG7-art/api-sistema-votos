@@ -14,13 +14,13 @@ def create_voter(db: Session, data: VoterCreate) -> Voter:
         select(Candidate.id).where(Candidate.document_number == data.document_number)
     )
     if is_candidate:
-        raise ConflictError("This person is already registered as a candidate")
+        raise ConflictError("Esta persona ya está registrada como candidato")
 
     if db.scalar(select(Voter.id).where(Voter.document_number == data.document_number)):
-        raise ConflictError("A voter with this document_number already exists")
+        raise ConflictError("Ya existe un votante con este número de documento")
 
     if db.scalar(select(Voter.id).where(Voter.email == data.email)):
-        raise ConflictError("A voter with this email already exists")
+        raise ConflictError("Ya existe un votante con este correo")
 
     voter = Voter(**data.model_dump())
     db.add(voter)
@@ -30,7 +30,7 @@ def create_voter(db: Session, data: VoterCreate) -> Voter:
         # Última barrera: si dos peticiones iguales llegan al mismo tiempo,
         # las dos pasan las validaciones de arriba, pero UNIQUE rechaza la segunda.
         db.rollback()
-        raise ConflictError("A voter with this document_number or email already exists")
+        raise ConflictError("Ya existe un votante con este número de documento o correo")
     db.refresh(voter)
     return voter
 
@@ -57,7 +57,7 @@ def list_voters(
 def get_voter(db: Session, voter_id: int) -> Voter:
     voter = db.get(Voter, voter_id)
     if voter is None:
-        raise NotFoundError(f"Voter with id {voter_id} not found")
+        raise NotFoundError(f"No existe un votante con id {voter_id}")
     return voter
 
 
@@ -65,6 +65,6 @@ def delete_voter(db: Session, voter_id: int) -> None:
     voter = get_voter(db, voter_id)
     # Decisión de diseño: un voto emitido no se toca, así que no se borra a quien ya votó.
     if voter.has_voted:
-        raise ConflictError("Cannot delete a voter who has already voted")
+        raise ConflictError("No se puede eliminar un votante que ya votó")
     db.delete(voter)
     db.commit()

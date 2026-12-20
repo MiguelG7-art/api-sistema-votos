@@ -17,8 +17,12 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Voting System API",
-    description="API RESTful para gestionar votantes, candidatos y votos.",
+    title="API Sistema de Votaciones",
+    description=(
+        "API RESTful para gestionar votantes, candidatos y votos.\n\n"
+        "**Para usar los endpoints protegidos (🔒):** clic en **Authorize** "
+        "con usuario `admin` y contraseña `admin123`."
+    ),
     version="1.0.0",
     lifespan=lifespan,
 )

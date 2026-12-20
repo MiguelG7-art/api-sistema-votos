@@ -20,7 +20,7 @@ def test_voter_cannot_register_as_candidate(client, auth_headers, create_voter):
     )
 
     assert response.status_code == 409
-    assert "voter" in response.json()["detail"]
+    assert "votante" in response.json()["detail"]
 
 
 def test_filter_candidates_by_party_ignores_case(client, create_candidate):

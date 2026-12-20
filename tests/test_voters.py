@@ -57,7 +57,7 @@ def test_candidate_cannot_register_as_voter(client, auth_headers, create_candida
     )
 
     assert response.status_code == 409
-    assert "candidate" in response.json()["detail"]
+    assert "candidato" in response.json()["detail"]
 
 
 def test_get_unknown_voter_returns_404(client, auth_headers):

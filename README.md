@@ -230,7 +230,7 @@ curl -X POST http://127.0.0.1:8000/votes \
 ```
 
 ```json
-{"detail": "Voter with id 1 has already voted"}
+{"detail": "El votante con id 1 ya votó"}
 ```
 
 **6. Listar votantes con paginación y filtro**
