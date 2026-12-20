@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -29,8 +29,21 @@ def create_candidate(db: Session, data: CandidateCreate) -> Candidate:
     return candidate
 
 
-def list_candidates(db: Session) -> list[Candidate]:
-    return list(db.scalars(select(Candidate).order_by(Candidate.id)))
+def list_candidates(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+    party: str | None = None,
+    name: str | None = None,
+) -> list[Candidate]:
+    query = select(Candidate)
+    if party:
+        # Partido exacto, sin distinguir mayúsculas: "verde" encuentra "Verde"
+        query = query.where(func.lower(Candidate.party) == party.strip().lower())
+    if name:
+        query = query.where(Candidate.name.icontains(name, autoescape=True))
+    query = query.order_by(Candidate.id).offset(skip).limit(limit)
+    return list(db.scalars(query))
 
 
 def get_candidate(db: Session, candidate_id: int) -> Candidate:

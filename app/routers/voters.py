@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -15,9 +15,15 @@ def create_voter(data: VoterCreate, db: Session = Depends(get_db)):
 
 
 @router.get("", response_model=list[VoterResponse])
-def list_voters(db: Session = Depends(get_db)):
-    """Obtener la lista de votantes."""
-    return voter_service.list_voters(db)
+def list_voters(
+    skip: int = Query(0, ge=0, description="Cuántos registros saltar"),
+    limit: int = Query(10, ge=1, le=100, description="Cuántos registros traer (máx. 100)"),
+    has_voted: bool | None = Query(None, description="Filtrar por si ya votó"),
+    name: str | None = Query(None, max_length=100, description="Buscar por nombre (parcial)"),
+    db: Session = Depends(get_db),
+):
+    """Obtener la lista de votantes, con paginación y filtros."""
+    return voter_service.list_voters(db, skip, limit, has_voted, name)
 
 
 @router.get("/{voter_id}", response_model=VoterResponse)

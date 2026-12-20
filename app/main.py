@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from app import models  # noqa: F401  (registra las tablas en Base antes de create_all)
 from app.database import Base, engine
 from app.exceptions import ConflictError, NotFoundError
-from app.routers import candidates, voters
+from app.routers import candidates, voters, votes
 
 
 @asynccontextmanager
@@ -37,3 +37,4 @@ async def conflict_handler(request: Request, exc: ConflictError):
 
 app.include_router(voters.router)
 app.include_router(candidates.router)
+app.include_router(votes.router)

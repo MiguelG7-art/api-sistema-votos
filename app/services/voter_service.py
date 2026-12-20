@@ -35,8 +35,23 @@ def create_voter(db: Session, data: VoterCreate) -> Voter:
     return voter
 
 
-def list_voters(db: Session) -> list[Voter]:
-    return list(db.scalars(select(Voter).order_by(Voter.id)))
+def list_voters(
+    db: Session,
+    skip: int = 0,
+    limit: int = 10,
+    has_voted: bool | None = None,
+    name: str | None = None,
+) -> list[Voter]:
+    query = select(Voter)
+    # Los filtros solo se aplican si el cliente los envía
+    if has_voted is not None:
+        query = query.where(Voter.has_voted.is_(has_voted))
+    if name:
+        # Búsqueda parcial sin distinguir mayúsculas: "ana" encuentra "Ana Gómez"
+        query = query.where(Voter.name.icontains(name, autoescape=True))
+    # Paginación: ordenar es obligatorio para que las páginas sean estables
+    query = query.order_by(Voter.id).offset(skip).limit(limit)
+    return list(db.scalars(query))
 
 
 def get_voter(db: Session, voter_id: int) -> Voter:
