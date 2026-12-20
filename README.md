@@ -103,6 +103,7 @@ Carga 3 candidatos, 10 votantes y 8 votos. **Vacía las tablas antes de cargar.*
 | `la ejecución de scripts está deshabilitada en este sistema` al activar el entorno (PowerShell) | Política de ejecución de PowerShell | Ejecuta una vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, o usa el entorno sin activarlo: `venv\Scripts\python -m pip install -r requirements.txt` y `venv\Scripts\python -m uvicorn app.main:app --reload` |
 | `python` no se reconoce como comando (Windows) | El instalador registró el lanzador `py` | Usa `py -m venv venv` |
 | `password authentication failed for user "postgres"` | Tu PostgreSQL tiene otra contraseña | Cámbiala en `DATABASE_URL` dentro de `.env`: `postgresql+psycopg2://postgres:TU_CONTRASEÑA@localhost:5432/voting_db` |
+| `UnicodeDecodeError: 'utf-8' codec can't decode byte…` o `No se pudo conectar a PostgreSQL` (Windows) | Contraseña incorrecta o base inexistente. Con PostgreSQL en español, `psycopg2` no puede leer el mensaje de error del servidor (viene con tildes) y muestra este error en su lugar | Revisa la contraseña en `DATABASE_URL` y que exista la base `voting_db` (paso 3) |
 | `database "voting_db" does not exist` | Falta el paso 3 | Crea la base de datos `voting_db` |
 | `connection refused` / `could not connect to server` | PostgreSQL no está corriendo | Inicia el servicio de PostgreSQL (en Windows: **Servicios → postgresql-x64-XX → Iniciar**) |
 | `ValidationError` … `Field required` al arrancar | Falta el archivo `.env` o una variable | Repite el paso 4 (`copy .env.example .env`) |
@@ -380,7 +381,7 @@ pytest -v
 
 27 pruebas que cubren autenticación, validaciones, la regla votante/candidato, el voto único (incluyendo votos simultáneos), la integridad de la transacción, la paginación, los filtros y las estadísticas.
 
-Las pruebas usan una base de datos separada, **`voting_db_test`**, que se crea automáticamente; no tocan los datos de `voting_db`.
+Las pruebas usan una base de datos separada, **`voting_db_test`**, que se crea automáticamente. No se conectan a `voting_db` (no hace falta que exista para correrlas) y no tocan sus datos. Solo necesitan PostgreSQL corriendo y las credenciales correctas en `.env`.
 
 ---
 

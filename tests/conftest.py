@@ -1,22 +1,27 @@
 """Configuración compartida de las pruebas.
 
-Las pruebas usan una base de datos SEPARADA (voting_db_test) para no tocar
-los datos de desarrollo. Se crea sola si no existe.
+Las pruebas usan una base de datos SEPARADA (por defecto voting_db_test), que se
+crea sola si no existe. Nunca se conectan a la base de desarrollo (voting_db).
 """
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, make_url, text
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.exc import OperationalError
 
 from app.config import settings
-from app.database import Base, get_db
-from app.main import app
 
-# voting_db -> voting_db_test
-TEST_DATABASE_URL = make_url(settings.database_url).set(
-    database=make_url(settings.database_url).database + "_test"
-)
+# 1) ANTES de importar el resto de la app, se cambia DATABASE_URL por la base de pruebas.
+#    Así el engine, las sesiones de cada petición y el arranque de la app (init_db)
+#    usan voting_db_test. Por eso estos imports van después (noqa: E402).
+_main_url = make_url(settings.database_url)
+TEST_DATABASE_URL = _main_url.set(database=f"{_main_url.database}_test")
+settings.database_url = TEST_DATABASE_URL.render_as_string(hide_password=False)
+
+from app.database import Base, connection_error_message, engine  # noqa: E402
+from app.main import app  # noqa: E402
+
+assert engine.url.database == TEST_DATABASE_URL.database, "Las pruebas deben usar la base de pruebas"
 
 
 def _create_test_database_if_missing() -> None:
@@ -24,53 +29,44 @@ def _create_test_database_if_missing() -> None:
     admin_engine = create_engine(
         TEST_DATABASE_URL.set(database="postgres"), isolation_level="AUTOCOMMIT"
     )
-    with admin_engine.connect() as conn:
-        exists = conn.scalar(
-            text("SELECT 1 FROM pg_database WHERE datname = :name"),
-            {"name": TEST_DATABASE_URL.database},
-        )
-        if not exists:
-            conn.execute(text(f'CREATE DATABASE "{TEST_DATABASE_URL.database}"'))
-    admin_engine.dispose()
+    try:
+        with admin_engine.connect() as conn:
+            exists = conn.scalar(
+                text("SELECT 1 FROM pg_database WHERE datname = :name"),
+                {"name": TEST_DATABASE_URL.database},
+            )
+            if not exists:
+                conn.execute(text(f'CREATE DATABASE "{TEST_DATABASE_URL.database}"'))
+    except (OperationalError, UnicodeDecodeError) as exc:
+        raise RuntimeError(connection_error_message("postgres")) from exc
+    finally:
+        admin_engine.dispose()
 
 
 _create_test_database_if_missing()
-test_engine = create_engine(TEST_DATABASE_URL)
-TestSessionLocal = sessionmaker(bind=test_engine, autoflush=False)
 
 
 @pytest.fixture(scope="session", autouse=True)
 def create_tables():
     """Crea las tablas una vez al inicio y las borra al final."""
-    Base.metadata.create_all(bind=test_engine)
+    Base.metadata.create_all(bind=engine)
     yield
-    Base.metadata.drop_all(bind=test_engine)
-    test_engine.dispose()
+    Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
 
 @pytest.fixture(autouse=True)
 def clean_tables():
     """Cada prueba empieza con las tablas vacías: las pruebas no dependen entre sí."""
     yield
-    with test_engine.begin() as conn:
+    with engine.begin() as conn:
         conn.execute(text("TRUNCATE votes, voters, candidates RESTART IDENTITY"))
-
-
-def override_get_db():
-    db = TestSessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 @pytest.fixture
 def client():
-    # Cambia la sesión de la app por una conectada a la base de pruebas
-    app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
 
 
 @pytest.fixture

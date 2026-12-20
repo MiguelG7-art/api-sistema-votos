@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from app import models  # noqa: F401  (registra las tablas en Base antes de create_all)
-from app.database import Base, engine
+from app.database import init_db
 from app.exceptions import ConflictError, NotFoundError
 from app.routers import auth, candidates, voters, votes
 
@@ -12,7 +12,7 @@ from app.routers import auth, candidates, voters, votes
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Al arrancar: crea las tablas que no existan (Alembic queda como mejora futura)
-    Base.metadata.create_all(bind=engine)
+    init_db()
     yield
 
 
